@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mo phong he mat troi tuong tac</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #1f295d 0%, #090b1c 58%, #02030b 100%);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .stars,
+    .stars::before,
+    .stars::after {
+      position: fixed;
+      inset: 0;
+      content: "";
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+        radial-gradient(1.4px 1.4px at 100px 140px, #b3d4ff, transparent),
+        radial-gradient(1.2px 1.2px at 210px 80px, #ffffff, transparent),
+        radial-gradient(1.6px 1.6px at 300px 220px, #ffdca8, transparent);
+      background-size: 330px 250px;
+      animation: twinkle 9s linear infinite;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .stars::before {
+      transform: scale(1.2);
+      animation-duration: 13s;
+      opacity: 0.4;
+    }
+
+    .stars::after {
+      transform: scale(1.45);
+      animation-duration: 18s;
+      opacity: 0.3;
+    }
+
+    #universe {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .sun {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #fff2b0 0%, #ffc541 46%, #ff8f1f 100%);
+      box-shadow: 0 0 40px #ff9f3a, 0 0 90px rgba(255, 165, 74, 0.7);
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      animation: sunPulse 3.2s ease-in-out infinite;
+    }
+
+    .orbit {
+      position: absolute;
+      border: 1px solid rgba(187, 210, 255, 0.24);
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .planet {
+      position: absolute;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 10;
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .planet.active {
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35), 0 0 24px rgba(180, 219, 255, 0.85);
+    }
+
+    .chicken {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      pointer-events: none;
+      filter: drop-shadow(0 0 10px rgba(127, 231, 255, 0.7));
+    }
+
+    .chicken .helmet {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 2px solid rgba(200, 239, 255, 0.85);
+      background: radial-gradient(circle at 30% 30%, rgba(224, 249, 255, 0.55), rgba(115, 196, 242, 0.2));
+    }
+
+    .chicken .body {
+      position: absolute;
+      width: 23px;
+      height: 18px;
+      background: #fff9dd;
+      border-radius: 50% 50% 45% 45%;
+      left: 12px;
+      top: 16px;
+    }
+
+    .chicken .head {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff2c3;
+      left: 22px;
+      top: 8px;
+    }
+
+    .chicken .beak {
+      position: absolute;
+      width: 7px;
+      height: 5px;
+      background: #ff9f41;
+      border-radius: 0 5px 5px 0;
+      left: 34px;
+      top: 13px;
+    }
+
+    .chicken .crest {
+      position: absolute;
+      width: 8px;
+      height: 5px;
+      border-radius: 5px 5px 0 0;
+      background: #ef4444;
+      left: 24px;
+      top: 5px;
+    }
+
+    .chicken .pack {
+      position: absolute;
+      width: 8px;
+      height: 10px;
+      background: #38bdf8;
+      border-radius: 3px;
+      left: 7px;
+      top: 19px;
+    }
+
+    .chicken .flame {
+      position: absolute;
+      width: 7px;
+      height: 10px;
+      left: 4px;
+      top: 28px;
+      background: linear-gradient(180deg, #fde68a, #fb923c);
+      border-radius: 10px;
+      transform-origin: 50% 0;
+      animation: flame 0.22s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { transform: translateY(0); }
+      to { transform: translateY(-30px); }
+    }
+
+    @keyframes sunPulse {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.04); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes flame {
+      from { transform: scaleY(0.72); opacity: 0.75; }
+      to { transform: scaleY(1.08); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="text-white">
+  <div class="stars" aria-hidden="true"></div>
+
+  <main id="universe">
+    <header class="absolute left-4 top-4 z-20 max-w-md sm:left-7 sm:top-7">
+      <h1 class="text-2xl font-black tracking-tight sm:text-4xl">Solar Explorer Lab</h1>
+      <p class="mt-2 text-sm text-blue-100/90 sm:text-base">Mo phong he mat troi co the tuong tac. Bam vao hanh tinh de xem thong tin, doi toc do quay va theo chan ga phi hanh gia.</p>
+    </header>
+
+    <section class="absolute right-4 top-4 z-20 w-[min(92vw,320px)] rounded-2xl border border-white/20 bg-slate-950/55 p-4 backdrop-blur sm:right-7 sm:top-7">
+      <p class="text-xs uppercase tracking-[0.18em] text-cyan-200/90">Dieu khien</p>
+      <h2 id="planetName" class="mt-1 text-xl font-bold">Trai Dat</h2>
+      <p id="planetFact" class="mt-2 text-sm text-blue-100/90">Hanh tinh thu 3 tu Mat Troi, noi co su song da duoc xac nhan.</p>
+
+      <div class="mt-4">
+        <label for="speed" class="text-sm font-semibold text-cyan-100">Toc do quay: <span id="speedValue">1.0x</span></label>
+        <input id="speed" type="range" min="0.2" max="3" step="0.1" value="1" class="mt-2 w-full accent-cyan-300">
+      </div>
+
+      <div class="mt-4 flex gap-2">
+        <button id="pauseBtn" class="flex-1 rounded-lg bg-cyan-300 px-3 py-2 text-sm font-bold text-slate-900 hover:bg-cyan-200">Tam dung</button>
+        <button id="rideBtn" class="flex-1 rounded-lg border border-cyan-200/60 px-3 py-2 text-sm font-bold text-cyan-100 hover:bg-cyan-300/15">Ga theo hanh tinh</button>
+      </div>
+    </section>
+
+    <div id="solarLayer" class="absolute inset-0"></div>
+
+    <div id="chicken" class="chicken" aria-hidden="true">
+      <div class="helmet"></div>
+      <div class="body"></div>
+      <div class="head"></div>
+      <div class="beak"></div>
+      <div class="crest"></div>
+      <div class="pack"></div>
+      <div class="flame"></div>
+    </div>
+  </main>
+
+  <script>
+    const solarLayer = document.getElementById('solarLayer');
+    const universe = document.getElementById('universe');
+    const chicken = document.getElementById('chicken');
+    const speedInput = document.getElementById('speed');
+    const speedValue = document.getElementById('speedValue');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const rideBtn = document.getElementById('rideBtn');
+    const planetName = document.getElementById('planetName');
+    const planetFact = document.getElementById('planetFact');
+
+    const planets = [
+      { name: 'Sao Thuy', color: '#9ca3af', size: 8, orbit: 70, period: 5, fact: 'Hanh tinh gan Mat Troi nhat, ban ngay rat nong va ban dem rat lanh.' },
+      { name: 'Sao Kim', color: '#f59e0b', size: 12, orbit: 105, period: 8, fact: 'Bau khi quyen day dac CO2 tao hieu ung nha kinh rat manh.' },
+      { name: 'Trai Dat', color: '#38bdf8', size: 13, orbit: 145, period: 11, fact: 'Hanh tinh thu 3 tu Mat Troi, noi co su song da duoc xac nhan.' },
+      { name: 'Sao Hoa', color: '#fb7185', size: 11, orbit: 185, period: 15, fact: 'Duoc goi la hanh tinh do, co nhieu dau vet cua nui lua co dai.' },
+      { name: 'Sao Moc', color: '#f5d0a9', size: 28, orbit: 250, period: 22, fact: 'Hanh tinh lon nhat, la khi khong co be mat ran ro rang.' },
+      { name: 'Sao Tho', color: '#fde68a', size: 24, orbit: 320, period: 29, fact: 'Noi tieng voi he thong vanh dai bang va da rat an tuong.' }
+    ];
+
+    let centerX = window.innerWidth / 2;
+    let centerY = window.innerHeight / 2;
+    let speedMultiplier = 1;
+    let isPaused = false;
+    let rideMode = true;
+    let selectedIndex = 2;
+    const state = { x: centerX + 170, y: centerY - 40 };
+
+    function createSolarSystem() {
+      solarLayer.innerHTML = '';
+
+      const sun = document.createElement('div');
+      sun.className = 'sun';
+      sun.style.left = `${centerX}px`;
+      sun.style.top = `${centerY}px`;
+      solarLayer.appendChild(sun);
+
+      planets.forEach((planet, index) => {
+        const orbit = document.createElement('div');
+        orbit.className = 'orbit';
+        orbit.style.width = `${planet.orbit * 2}px`;
+        orbit.style.height = `${planet.orbit * 2}px`;
+        orbit.style.left = `${centerX}px`;
+        orbit.style.top = `${centerY}px`;
+        solarLayer.appendChild(orbit);
+
+        const node = document.createElement('button');
+        node.className = 'planet';
+        node.style.width = `${planet.size * 2}px`;
+        node.style.height = `${planet.size * 2}px`;
+        node.style.background = `radial-gradient(circle at 30% 30%, #ffffff, ${planet.color})`;
+        node.setAttribute('aria-label', planet.name);
+        node.addEventListener('click', () => selectPlanet(index));
+        solarLayer.appendChild(node);
+
+        planet.node = node;
+      });
+
+      selectPlanet(selectedIndex);
+    }
+
+    function selectPlanet(index) {
+      selectedIndex = index;
+      planets.forEach((planet, idx) => {
+        planet.node.classList.toggle('active', idx === selectedIndex);
+      });
+
+      planetName.textContent = planets[selectedIndex].name;
+      planetFact.textContent = planets[selectedIndex].fact;
+      rideBtn.textContent = rideMode ? 'Ga dang theo hanh tinh' : 'Ga dung tu do';
+    }
+
+    function updateLayout() {
+      centerX = window.innerWidth / 2;
+      centerY = window.innerHeight / 2;
+      createSolarSystem();
+    }
+
+    function animate(nowMs) {
+      const t = nowMs / 1000;
+
+      planets.forEach((planet, index) => {
+        const angularSpeed = (Math.PI * 2) / planet.period;
+        const angle = angularSpeed * (isPaused ? 0 : t * speedMultiplier) + index;
+        const x = centerX + Math.cos(angle) * planet.orbit;
+        const y = centerY + Math.sin(angle) * planet.orbit;
+        planet.x = x;
+        planet.y = y;
+
+        planet.node.style.left = `${x}px`;
+        planet.node.style.top = `${y}px`;
+
+        if (index === 5) {
+          planet.node.style.boxShadow = 'inset 0 0 0 2px rgba(255,255,255,0.25)';
+        }
+      });
+
+      const targetPlanet = planets[selectedIndex];
+      const targetX = rideMode ? targetPlanet.x + 32 : centerX - 190;
+      const targetY = rideMode ? targetPlanet.y - 24 : centerY + 140;
+
+      state.x += (targetX - state.x) * 0.08;
+      state.y += (targetY - state.y) * 0.08;
+      chicken.style.left = `${state.x}px`;
+      chicken.style.top = `${state.y}px`;
+
+      requestAnimationFrame(animate);
+    }
+
+    speedInput.addEventListener('input', (event) => {
+      speedMultiplier = Number(event.target.value);
+      speedValue.textContent = `${speedMultiplier.toFixed(1)}x`;
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? 'Tiep tuc' : 'Tam dung';
+    });
+
+    rideBtn.addEventListener('click', () => {
+      rideMode = !rideMode;
+      rideBtn.textContent = rideMode ? 'Ga dang theo hanh tinh' : 'Ga dung tu do';
+    });
+
+    window.addEventListener('resize', updateLayout);
+
+    updateLayout();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
